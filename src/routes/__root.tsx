@@ -88,12 +88,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SwapSpace — Buy. Rent. Sell. on campus" },
+      { title: "SwapSpace — Campus Marketplace" },
       {
         name: "description",
         content: "The campus marketplace where students buy, rent and sell within their college.",
       },
-      { property: "og:title", content: "SwapSpace — Buy. Rent. Sell." },
+      { property: "og:title", content: "SwapSpace — Campus Marketplace" },
       {
         property: "og:description",
         content: "The campus marketplace where students buy, rent and sell within their college.",

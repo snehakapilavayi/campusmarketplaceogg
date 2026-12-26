@@ -11,13 +11,13 @@ import { useAppSettings } from "@/lib/settings";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SwapSpace — The campus marketplace for students" },
+      { title: "SwapSpace — Campus Marketplace" },
       {
         name: "description",
         content:
           "Buy, rent and sell textbooks, gadgets, lab gear and hostel essentials inside your campus. Verified students only, no shipping, no strangers.",
       },
-      { property: "og:title", content: "SwapSpace — The campus marketplace for students" },
+      { property: "og:title", content: "SwapSpace — Campus Marketplace" },
       {
         property: "og:description",
         content: "Buy, rent and sell inside your campus. Verified students only.",
