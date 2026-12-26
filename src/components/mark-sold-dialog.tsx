@@ -45,7 +45,7 @@ export function MarkSoldDialog({
         .eq("listing_id", target!.id);
       const ids = [...new Set((convos ?? []).map((c) => c.buyer_id))];
       if (ids.length === 0) return [];
-      const { data } = await supabase.from("profiles").select("id,full_name,avatar_url").in("id", ids);
+      const { data } = await supabase.rpc("get_public_profile_cards", { _ids: ids });
       return data ?? [];
     },
   });

@@ -1,3 +1,4 @@
+import { installListingPhotoFallback } from "@/lib/photos";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
@@ -27,6 +28,7 @@ if (typeof window !== "undefined" && !(window as any).__chunkReloadInstalled) {
   window.addEventListener("error", (e) => {
     if (isChunkError(e.message)) reloadOnce();
   });
+  installListingPhotoFallback();
 }
 
 export const getRouter = () => {

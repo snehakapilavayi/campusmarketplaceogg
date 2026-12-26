@@ -89,7 +89,7 @@ function MyListings() {
     }
     const { error } = await supabase
       .from("listings")
-      .update({ status: "approved", rejection_reason: null, resubmit_by: null })
+      .update({ status: "pending" })
       .eq("id", id);
     if (error) {
       toast.error(error.message);
@@ -98,7 +98,7 @@ function MyListings() {
     queryClient.invalidateQueries({ queryKey: ["my-listings"] });
     queryClient.invalidateQueries({ queryKey: ["listings"] });
     queryClient.invalidateQueries({ queryKey: ["my-active-listing-count"] });
-    toast.success("Listing is live again 🎉");
+    toast.success("Sent back for review. It goes live once a moderator approves it.");
   }
 
   async function archive(id: string) {

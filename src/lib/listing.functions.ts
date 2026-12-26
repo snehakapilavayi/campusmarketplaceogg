@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
+import { siteUrl } from "@/lib/site";
 import type { Database } from "@/integrations/supabase/types";
 
 /** Public, anon-safe listing summary used for share/SEO metadata. */
@@ -33,6 +34,7 @@ export const getListingMeta = createServerFn({ method: "GET" })
       description: row.description,
       price: row.price,
       type: row.type,
-      image,
+      // Photo links are site-relative; share previews need the full address.
+      image: image?.startsWith("/") ? siteUrl(image) : image,
     };
   });

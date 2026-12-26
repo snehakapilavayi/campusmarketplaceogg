@@ -17,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/lib/auth";
-import { campusOptions, logAdminActions, notifyUsers, riskReasons, useAdminStudents, useTrustSignals } from "@/lib/admin";
+import { campusOptions, logAdminActions, riskReasons, useAdminStudents, useTrustSignals } from "@/lib/admin";
 import { downloadCsv } from "@/lib/csv";
 import type { Database } from "@/integrations/supabase/types";
 import { EmptyState, SwapCoin } from "@/components/brand";
@@ -135,19 +135,6 @@ function AdminStudents() {
       return;
     }
     await logAdminActions(userId, action, ids);
-    if (action === "student.verified" || action === "student.rejected") {
-      const approved = action === "student.verified";
-      await notifyUsers(
-        ids.map((id) => ({
-          userId: id,
-          title: approved ? "Your account is verified" : "Account verification declined",
-          message: approved
-            ? "You're all set — your listings can now go live on SwapSpace."
-            : "We couldn't verify your account. Reply to our support email if you think this is a mistake.",
-          icon: approved ? "check" : "alert",
-        })),
-      );
-    }
     queryClient.invalidateQueries({ queryKey: ["admin-students"] });
     queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
     queryClient.invalidateQueries({ queryKey: ["admin-logs"] });

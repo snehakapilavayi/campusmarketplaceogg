@@ -126,10 +126,16 @@ function PurchasesSection({ userId }: { userId: string | null }) {
     queryFn: async () => {
       const { data } = await supabase
         .from("listings")
-        .select("id,title,price,sold_at,profiles!listings_seller_id_fkey(full_name)")
+        .select("id,title,price,sold_at,seller_id")
         .eq("buyer_id", userId!)
         .order("sold_at", { ascending: false });
-      return data ?? [];
+      const rows = data ?? [];
+      if (rows.length === 0) return [];
+      const { data: sellers } = await supabase.rpc("get_public_profile_cards", {
+        _ids: [...new Set(rows.map((r) => r.seller_id))],
+      });
+      const names = new Map((sellers ?? []).map((s) => [s.id, s.full_name]));
+      return rows.map((r) => ({ ...r, seller_name: names.get(r.seller_id) ?? null }));
     },
   });
 
@@ -160,7 +166,7 @@ function PurchasesSection({ userId }: { userId: string | null }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{p.title}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    From {p.profiles?.full_name ?? "a student"}
+                    From {p.seller_name ?? "a student"}
                     {p.sold_at && ` · ${new Date(p.sold_at).toLocaleDateString()}`}
                   </p>
                 </div>

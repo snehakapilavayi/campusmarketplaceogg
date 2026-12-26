@@ -34,7 +34,10 @@ export type NotifyPayload = {
   icon?: string | null;
 };
 
-/** Sends in-app notifications to students (admin-only insert policy). */
+/**
+ * Sends announcements to students. Only super admins may do this; moderation
+ * notices (approved, rejected, removed, verified) are sent by the database itself.
+ */
 export async function notifyUsers(items: NotifyPayload[]) {
   const rows = items.filter((i) => !!i.userId);
   if (rows.length === 0) return;

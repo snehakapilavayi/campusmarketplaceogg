@@ -50,6 +50,13 @@
       "when": 1798254862290,
       "tag": "0006_protect_profile_trust_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798255348187,
+      "tag": "0007_security_hardening_deals_profiles_chats",
+      "breakpoints": true
     }
   ]
 }

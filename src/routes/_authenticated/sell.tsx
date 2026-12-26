@@ -1,3 +1,4 @@
+import { listingPhotoUrl } from "@/lib/photos";
 import { useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,7 +49,8 @@ const schema = z.object({
 const BUCKET = "listing-photos";
 const CAP_MESSAGE = "You already have an item listed. Mark it sold, archive it or delete it to list something new.";
 const MAX_SIZE = 5 * 1024 * 1024;
-const SIGNED_TTL = 60 * 60 * 24 * 365 * 10;
+// Short-lived link used only to preview a photo while the form is open.
+const PREVIEW_TTL = 60 * 60;
 
 const conditions = [
   { value: "brand_new", label: "Brand New" },
@@ -134,7 +136,7 @@ function SellPage() {
         toast.error(error.message);
         continue;
       }
-      const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_TTL);
+      const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(path, PREVIEW_TTL);
       if (signed?.signedUrl) uploaded.push({ url: signed.signedUrl, path });
     }
     if (uploaded.length) setImages((prev) => [...prev, ...uploaded]);
@@ -200,7 +202,7 @@ function SellPage() {
     if (images.length) {
       const { error: imgError } = await supabase
         .from("listing_images")
-        .insert(images.map((img, i) => ({ listing_id: data.id, url: img.url, sort_order: i })));
+        .insert(images.map((img, i) => ({ listing_id: data.id, url: listingPhotoUrl(img.path), sort_order: i })));
       if (imgError) toast.error("Listing posted, but the photos didn't save. Add them again from My listings.");
     }
 

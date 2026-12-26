@@ -33,7 +33,7 @@ function ChatList() {
         .order("created_at", { ascending: false });
       const rows = data ?? [];
       const otherIds = rows.map((c) => (c.buyer_id === userId ? c.seller_id : c.buyer_id));
-      const { data: people } = await supabase.from("profiles").select("id,full_name,avatar_url").in("id", otherIds);
+      const { data: people } = await supabase.rpc("get_public_profile_cards", { _ids: otherIds });
       const map = new Map((people ?? []).map((p) => [p.id, p]));
       return rows.map((c) => ({ ...c, other: map.get(c.buyer_id === userId ? c.seller_id : c.buyer_id) }));
     },

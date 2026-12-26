@@ -10,7 +10,6 @@ import {
   campusOptions,
   logAdminActions,
   REMOVAL_REASONS,
-  notifyUsers,
   useAdminCategories,
   useAdminListings,
   type AdminListingFilter,
@@ -94,10 +93,6 @@ function AdminListings() {
     setSelected([]);
   }
 
-  function rowsFor(ids: string[]) {
-    return listings.filter((l) => ids.includes(l.id));
-  }
-
   async function moderate(ids: string[], status: "approved" | "rejected" | "pending" | "archived") {
     const { error: err } = await supabase
       .from("listings")
@@ -108,22 +103,11 @@ function AdminListings() {
       return;
     }
     await logAdminActions(userId, `listing.${status}`, ids);
-    if (status === "approved") {
-      await notifyUsers(
-        rowsFor(ids).map((l) => ({
-          userId: l.seller_id,
-          title: "Listing approved",
-          message: `"${l.title}" is now live on the market.`,
-          icon: "check",
-        })),
-      );
-    }
     refresh();
     toast.success(`${ids.length} listing${ids.length > 1 ? "s" : ""} marked ${status}`);
   }
 
   async function rejectWithReason(ids: string[], reason: string, deadline: string | null) {
-    const targets = rowsFor(ids);
     const { error: err } = await supabase
       .from("listings")
       .update({ status: "rejected", rejection_reason: reason, resubmit_by: deadline })
@@ -134,18 +118,6 @@ function AdminListings() {
     }
     const byText = deadline ? ` Resubmit by ${new Date(deadline).toLocaleDateString()}.` : "";
     await logAdminActions(userId, `listing.rejected — ${reason}${byText}`, ids);
-    await notifyUsers(
-      targets.map((l) => ({
-        userId: l.seller_id,
-        title: "Listing needs changes",
-        message: `"${l.title}" was rejected: ${reason}.${
-          deadline
-            ? ` Fix it and resubmit before ${new Date(deadline).toLocaleDateString()}.`
-            : " Edit and resubmit it any time."
-        }`,
-        icon: "alert",
-      })),
-    );
     refresh();
     toast.success(`${ids.length} listing${ids.length > 1 ? "s" : ""} rejected and student notified`);
   }
@@ -158,14 +130,6 @@ function AdminListings() {
     }
     const name = categories.find((c) => c.id === categoryId)?.name ?? "another category";
     await logAdminActions(userId, `listing.category → ${name}`, [l.id]);
-    await notifyUsers([
-      {
-        userId: l.seller_id,
-        title: "Listing recategorised",
-        message: `"${l.title}" was moved to ${name}.`,
-        icon: "tag",
-      },
-    ]);
     refresh();
     toast.success(`Moved to ${name}`);
   }
@@ -180,16 +144,6 @@ function AdminListings() {
       return;
     }
     await logAdminActions(userId, `listing.removed — ${reason}`, ids);
-    await notifyUsers(
-      listings
-        .filter((l) => ids.includes(l.id))
-        .map((l) => ({
-          userId: l.seller_id,
-          title: "Listing removed",
-          message: `"${l.title}" was removed by the moderation team: ${reason}.`,
-          icon: "flag",
-        })),
-    );
     refresh();
     toast.success(`${ids.length} listing${ids.length > 1 ? "s" : ""} removed`);
   }

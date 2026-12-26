@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
@@ -9,7 +10,24 @@ async function purgeUser(supabaseAdmin: Admin, id: string) {
   await supabaseAdmin.from("wishlist").delete().eq("user_id", id);
   await supabaseAdmin.from("notifications").delete().eq("user_id", id);
   await supabaseAdmin.from("messages").delete().eq("sender_id", id);
-  await supabaseAdmin.from("conversations").delete().or(`buyer_id.eq.${id},seller_id.eq.${id}`);
+  // Chats are shared: keep any thread the other person wrote in, and only
+  // remove threads that are left empty once this account's messages are gone.
+  const [asBuyer, asSeller] = await Promise.all([
+    supabaseAdmin.from("conversations").select("id").eq("buyer_id", id),
+    supabaseAdmin.from("conversations").select("id").eq("seller_id", id),
+  ]);
+  const convoIds = [...(asBuyer.data ?? []), ...(asSeller.data ?? [])].map((c) => c.id);
+  for (let i = 0; i < convoIds.length; i += 100) {
+    const chunk = convoIds.slice(i, i + 100);
+    const { data: kept, error: keptError } = await supabaseAdmin
+      .from("messages")
+      .select("conversation_id")
+      .in("conversation_id", chunk);
+    if (keptError) continue;
+    const inUse = new Set((kept ?? []).map((m) => m.conversation_id));
+    const empty = chunk.filter((c) => !inUse.has(c));
+    if (empty.length) await supabaseAdmin.from("conversations").delete().in("id", empty);
+  }
   await supabaseAdmin.from("reports").delete().eq("reporter_id", id);
   await supabaseAdmin.from("ratings").delete().eq("reviewer_id", id);
   await supabaseAdmin.from("user_roles").delete().eq("user_id", id);
@@ -31,10 +49,9 @@ export const deleteOwnAccount = createServerFn({ method: "POST" })
 /** Admin-only: permanently deletes student accounts. */
 export const deleteStudentAccounts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { ids: string[] }) => {
-    if (!Array.isArray(input?.ids) || input.ids.length === 0) throw new Error("No students selected");
-    return { ids: input.ids.slice(0, 100) };
-  })
+  .inputValidator((input: { ids: string[] }) =>
+    z.object({ ids: z.array(z.string().uuid()).min(1, "No students selected").max(100) }).parse(input),
+  )
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -52,9 +69,9 @@ export const deleteStudentAccounts = createServerFn({ method: "POST" })
 /** Admin-only: resolves student ids to their sign-up email addresses. */
 export const getStudentEmails = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { ids: string[] }) => ({
-    ids: Array.isArray(input?.ids) ? input.ids.slice(0, 500) : [],
-  }))
+  .inputValidator((input: { ids: string[] }) =>
+    z.object({ ids: z.array(z.string().uuid()).max(500) }).parse({ ids: input?.ids ?? [] }),
+  )
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

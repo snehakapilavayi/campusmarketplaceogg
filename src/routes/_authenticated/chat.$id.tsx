@@ -60,12 +60,8 @@ function Conversation() {
         .maybeSingle();
       if (!data) return null;
       const otherId = data.buyer_id === userId ? data.seller_id : data.buyer_id;
-      const { data: other } = await supabase
-        .from("profiles")
-        .select("id,full_name,avatar_url,swapcoin_rating")
-        .eq("id", otherId)
-        .maybeSingle();
-      return { ...data, other };
+      const { data: cards } = await supabase.rpc("get_public_seller_card", { _id: otherId });
+      return { ...data, other: cards?.[0] ?? null };
     },
   });
 
