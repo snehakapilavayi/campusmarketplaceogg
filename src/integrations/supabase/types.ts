@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.15"
   }
   public: {
     Tables: {
@@ -26,6 +26,7 @@ export type Database = {
           reason: string | null
           target: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
@@ -70,19 +71,20 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -94,6 +96,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -117,6 +120,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -148,6 +152,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           icon?: string | null
@@ -177,6 +182,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           city?: string | null
@@ -208,6 +214,7 @@ export type Database = {
           reported: boolean
           seller_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -247,6 +254,7 @@ export type Database = {
           starts_at: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string | null
           active?: boolean
@@ -290,6 +298,7 @@ export type Database = {
           sort_order: number
           url: string
         }
+        ComputedFields: never
         Insert: {
           flagged?: boolean
           id?: string
@@ -343,6 +352,7 @@ export type Database = {
           type: Database["public"]["Enums"]["listing_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           available_from?: string | null
           available_until?: string | null
@@ -429,6 +439,7 @@ export type Database = {
           read_at: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           conversation_id: string
@@ -467,6 +478,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string | null
@@ -495,7 +507,7 @@ export type Database = {
           campus: string | null
           college_id: string | null
           created_at: string
-          email_prefs: Json
+          email_prefs: NonNullable<Json>
           full_name: string
           id: string
           profile_complete: boolean
@@ -508,6 +520,7 @@ export type Database = {
           updated_at: string
           verification: Database["public"]["Enums"]["verification_status"]
         }
+        ComputedFields: never
         Insert: {
           account_type?: string
           avatar_url?: string | null
@@ -515,7 +528,7 @@ export type Database = {
           campus?: string | null
           college_id?: string | null
           created_at?: string
-          email_prefs?: Json
+          email_prefs?: NonNullable<Json>
           full_name?: string
           id: string
           profile_complete?: boolean
@@ -535,7 +548,7 @@ export type Database = {
           campus?: string | null
           college_id?: string | null
           created_at?: string
-          email_prefs?: Json
+          email_prefs?: NonNullable<Json>
           full_name?: string
           id?: string
           profile_complete?: boolean
@@ -574,6 +587,7 @@ export type Database = {
           reviewer_id: string
           swapcoins: number
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number
           communication?: number
@@ -636,6 +650,7 @@ export type Database = {
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           college_id?: string | null
@@ -683,6 +698,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           college_id?: string | null
           created_at?: string
@@ -716,6 +732,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -744,7 +761,7 @@ export type Database = {
     }
     Functions: {
       get_my_admin_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           college_id: string
           role: string
@@ -772,14 +789,14 @@ export type Database = {
         }[]
       }
       get_public_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           key: string
           value: Json
         }[]
       }
       get_public_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           listing_count: number
           student_count: number
@@ -813,7 +830,10 @@ export type Database = {
         Returns: boolean
       }
       is_college_admin_of: { Args: { _college: string }; Returns: boolean }
-      send_rating_reminders: { Args: never; Returns: undefined }
+      send_rating_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
