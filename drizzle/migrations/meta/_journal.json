@@ -36,6 +36,13 @@
       "when": 1791566080148,
       "tag": "0004_swapcoin_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798253957689,
+      "tag": "0005_listing_photos_owner_bound_read",
+      "breakpoints": true
     }
   ]
 }
