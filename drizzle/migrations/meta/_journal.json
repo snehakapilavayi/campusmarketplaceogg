@@ -43,6 +43,13 @@
       "when": 1798253957689,
       "tag": "0005_listing_photos_owner_bound_read",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798254862290,
+      "tag": "0006_protect_profile_trust_fields",
+      "breakpoints": true
     }
   ]
 }
